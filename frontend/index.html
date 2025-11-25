@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+
+<body>
+    <input id="msg" placeholder="type something" />
+    <button onclick="sendMsg()">Send</button>
+
+    <pre id="log"></pre>
+
+    <script>
+        let ws = new WebSocket("ws://localhost:3000");
+
+        ws.onopen = () => {
+            console.log("Connected");
+        };
+
+        ws.onmessage = async (event) => {
+            console.log(event);
+
+            const arrayBuffer = await event.data.arrayBuffer();
+
+            const decoder = new TextDecoder();
+            const text = decoder.decode(arrayBuffer);
+
+            document.getElementById("log").textContent +=
+                "Received: " + text + "\n";
+        };
+
+        function sendMsg() {
+            const text = document.getElementById("msg").value;
+
+            const encoder = new TextEncoder();
+            const bytes = encoder.encode(text);
+
+            ws.send(text);
+        }
+    </script>
+</body>
+
+</html>
